@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Online Radio Player</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111827;
+      color: #f9fafb;
+    }
+
+    .player-container {
+      background: #1f2937;
+      padding: 24px 28px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      max-width: 900px;
+      width: 90%;
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .player-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    .stations {
+      border-right: 1px solid #374151;
+      padding-right: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .stations {
+        border-right: none;
+        border-bottom: 1px solid #374151;
+        padding-right: 0;
+        padding-bottom: 16px;
+      }
+    }
+
+    .stations h2,
+    .controls h2 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .station-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .station-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s;
+    }
+
+    .station-btn:hover {
+      background: #111827;
+      border-color: #60a5fa;
+      transform: translateY(-1px);
+    }
+
+    .station-btn.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #f9fafb;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #374151;
+      color: #d1d5db;
+      margin-left: 6px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .now-playing {
+      font-size: 0.95rem;
+      color: #e5e7eb;
+    }
+
+    .now-playing span {
+      font-weight: bold;
+      color: #93c5fd;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid #4b5563;
+      transition: background 0.15s ease, transform 0.05s, border-color 0.15s ease;
+    }
+
+    .btn.primary {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: white;
+      font-weight: 600;
+    }
+
+    .btn.danger {
+      background: #b91c1c;
+      border-color: #ef4444;
+      color: white;
+    }
+
+    .btn.random {
+      background: #7c3aed;
+      border-color: #a855f7;
+      color: white;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: #93c5fd;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      opacity: 0.95;
+    }
+
+    .volume-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #d1d5db;
+    }
+
+    .volume-container input[type="range"] {
+      flex: 1;
+    }
+
+    .error {
+      color: #fecaca;
+      font-size: 0.8rem;
+      min-height: 1.2em;
+    }
+
+    .footer {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="player-container">
+    <!-- LEFT: Station list -->
+    <section class="stations">
+      <h1>Online Radio Player</h1>
+      <p class="subtitle">Select a station and control playback. All streams are live internet radio.</p>
+
+      <h2>Stations</h2>
+      <ul class="station-list" id="stationList">
+        <li>
+          <button class="station-btn active" data-url="https://stream.nightride.fm/chillsynth.mp3">
+            Chill Synth <span class="badge">Lo-fi / Synth</span>
+          </button>
+        </li>
+        <li>
+          <button class="station-btn" data-url="https://classical-stream.iowapublicradio.org/ClassicalLow.mp3">
+            Classical Radio <span class="badge">Classical</span>
+          </button>
+        </li>
+        <li>
+          <button class="station-btn" data-url="https://hirschmilch.de:7001/prog-house.mp3">
+            Prog House <span class="badge">Electronic</span>
+          </button>
+        </li>
+        <li>
+          <button class="station-btn" data-url="https://rozhlas.stream/jazz.mp3">
+            Jazz Station <span class="badge">Jazz</span>
+          </button>
+        </li>
+        <li>
+          <button class="station-btn" data-url="https://icecast.radiofrance.fr/fipelectro-midfi.mp3">
+            Electro Mix <span class="badge">Electro</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <!-- RIGHT: Controls -->
+    <section class="controls">
+      <div>
+        <h2>Now Playing</h2>
+        <p class="now-playing">
+          Station: <span id="currentStationName">Chill Synth</span>
+        </p>
+        <p class="status">
+          Status: <span id="statusText">Stopped</span>
+        </p>
+        <p class="error" id="errorText"></p>
+      </div>
+
+      <div class="buttons">
+        <button class="btn primary" id="playBtn">▶ Play</button>
+        <button class="btn" id="pauseBtn">⏸ Pause</button>
+        <button class="btn danger" id="stopBtn">⏹ Stop</button>
+        <button class="btn random" id="randomBtn">🎲 Random Station</button>
+      </div>
+
+      <div class="volume-container">
+        <span>Volume</span>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.8" />
+      </div>
+
+      <!-- Hidden audio element -->
+      <audio id="audioPlayer"></audio>
+
+      <div class="footer">
+        Built as an academic project: Online Radio Player (MP3 streams).
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ==== DATA MODEL: stations ====
+    const stations = [
+      { name: "Chill Synth", url: "https://stream.nightride.fm/chillsynth.mp3" },
+      { name: "Classical Radio", url: "https://classical-stream.iowapublicradio.org/ClassicalLow.mp3" },
+      { name: "Prog House", url: "https://hirschmilch.de:7001/prog-house.mp3" },
+      { name: "Jazz Station", url: "https://rozhlas.stream/jazz.mp3" },
+      { name: "Electro Mix", url: "https://icecast.radiofrance.fr/fipelectro-midfi.mp3" },
+    ];
+
+    // ==== DOM ELEMENTS ====
+    const audioPlayer = document.getElementById("audioPlayer");
+    const stationList = document.getElementById("stationList");
+    const currentStationName = document.getElementById("currentStationName");
+    const statusText = document.getElementById("statusText");
+    const errorText = document.getElementById("errorText");
+
+    const playBtn = document.getElementById("playBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const randomBtn = document.getElementById("randomBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+
+    // ==== STATE ====
+    let currentStationIndex = 0;
+
+    // Initialise audio
+    function setStation(index) {
+      const station = stations[index];
+      currentStationIndex = index;
+      audioPlayer.src = station.url;
+      currentStationName.textContent = station.name;
+      highlightActiveStationButton(index);
+      errorText.textContent = "";
+    }
+
+    function highlightActiveStationButton(index) {
+      const buttons = stationList.querySelectorAll(".station-btn");
+      buttons.forEach((btn, i) => {
+        btn.classList.toggle("active", i === index);
+      });
+    }
+
+    function updateStatus(text) {
+      statusText.textContent = text;
+    }
+
+    // ==== PLAYBACK CONTROLS ====
+    function playCurrentStation() {
+      audioPlayer.play()
+        .then(() => {
+          updateStatus("Playing");
+          errorText.textContent = "";
+        })
+        .catch((err) => {
+          console.error(err);
+          updateStatus("Error");
+          errorText.textContent = "Unable to start playback. Please try another station or check your network.";
+        });
+    }
+
+    function pausePlayback() {
+      audioPlayer.pause();
+      updateStatus("Paused");
+    }
+
+    function stopPlayback() {
+      audioPlayer.pause();
+      audioPlayer.currentTime = 0;
+      updateStatus("Stopped");
+    }
+
+    function playRandomStation() {
+      const randomIndex = Math.floor(Math.random() * stations.length);
+      setStation(randomIndex);
+      playCurrentStation();
+    }
+
+    // ==== EVENT LISTENERS ====
+    // Station buttons
+    stationList.addEventListener("click", (event) => {
+      const button = event.target.closest(".station-btn");
+      if (!button) return;
+
+      const buttons = Array.from(stationList.querySelectorAll(".station-btn"));
+      const index = buttons.indexOf(button);
+
+      if (index !== -1) {
+        setStation(index);
+        playCurrentStation();
+      }
+    });
+
+    // Control buttons
+    playBtn.addEventListener("click", playCurrentStation);
+    pauseBtn.addEventListener("click", pausePlayback);
+    stopBtn.addEventListener("click", stopPlayback);
+    randomBtn.addEventListener("click", playRandomStation);
+
+    // Volume slider
+    volumeSlider.addEventListener("input", () => {
+      audioPlayer.volume = parseFloat(volumeSlider.value);
+    });
+
+    // Audio error handling
+    audioPlayer.addEventListener("error", () => {
+      updateStatus("Error");
+      errorText.textContent = "Stream error: this station may be temporarily unavailable.";
+    });
+
+    // Initial state
+    audioPlayer.volume = parseFloat(volumeSlider.value);
+    setStation(currentStationIndex);
+    updateStatus("Stopped");
+  </script>
+</body>
+</html>
+
